@@ -99,7 +99,7 @@ See [supported devices](https://cheshirelabs.io/docs/orca/devices) for the full 
 
 ## Your own driver
 
-orca-client runs a driver you wrote for an instrument Orca does not ship. Register the driver and its simulator from your own package, install that package in this virtual environment, and name them in the device's setup file. The runtime does not need the package; without it, a check run uses a stand-in for your simulator:
+orca-client runs a driver you wrote for an instrument Orca does not ship. Register the driver and its simulator from your own package, install that package in this virtual environment, and name them in the device's setup file. The Orca runtime it connects to does not need the package; without it, a check run there uses a stand-in for your simulator:
 
 ```toml
 [project.entry-points."cheshire_drivers.custom_drivers"]
@@ -115,7 +115,7 @@ bench_heater_sim = "my_lab.heater:SimHeaterDriver"
 }
 ```
 
-The setup names the registered name, never a module path, so the runtime cannot make this computer load code you did not install. The cheshire-drivers README, under "Write your own driver", says how to write the driver and its simulator.
+The setup names the registered name, never a module path, so the Orca runtime cannot make this computer load code you did not install. The cheshire-drivers README, under "Write your own driver", says how to write the driver and its simulator.
 
 ## Development
 
