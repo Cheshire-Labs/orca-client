@@ -119,8 +119,20 @@ async def _run_then_stop(devices: list[AssignedDevice], wait_until: Callable[...
         running = asyncio.create_task(session.run())
         await wait_until(lambda: bool(built))
 
-        await session.stop()
-        await asyncio.wait_for(running, timeout=_STOP_LIMIT_SECONDS)
+        async def stop_and_exit() -> None:
+            await session.stop()
+            await running
+
+        # A non-cancelling wait, and stop() is inside the deadline: a stop that never makes
+        # run() exit must fail here, not pass because the deadline's own cancellation unwound it.
+        stopping = asyncio.create_task(stop_and_exit())
+        done, _ = await asyncio.wait({stopping}, timeout=_STOP_LIMIT_SECONDS)
+        if stopping not in done:
+            stopping.cancel()
+            running.cancel()
+            await asyncio.gather(stopping, running, return_exceptions=True)
+            raise AssertionError(f"stopping the client did not shut its drivers down within {_STOP_LIMIT_SECONDS:g}s")
+        await stopping
 
 
 async def test_stopping_the_client_disconnects_and_shuts_down_a_users_driver_and_its_simulator(
